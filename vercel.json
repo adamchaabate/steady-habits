@@ -1,8 +1,10 @@
 {
   "version": 2,
+  "rootDirectory": "artifacts/habits-tracker",
   "buildCommand": "pnpm install --no-frozen-lockfile && pnpm --filter @workspace/habits-tracker build",
-  "outputDirectory": "artifacts/habits-tracker/dist/public",
+  "outputDirectory": "dist/public",
   "installCommand": "pnpm install --no-frozen-lockfile",
+  "framework": null,
   "rewrites": [
     {
       "source": "/api/:path*",
