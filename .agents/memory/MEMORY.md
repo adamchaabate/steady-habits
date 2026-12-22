@@ -1,0 +1,1 @@
+- [Generated date query boundaries](generated-date-query.md) — normalize browser date strings before generated Zod validation and preserve calendar-only values across API boundaries.

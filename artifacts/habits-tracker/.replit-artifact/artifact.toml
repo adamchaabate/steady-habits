@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Habits Tracker"
+description = "A personal habits tracker with daily check-ins, streaks, completion analytics, calendar history, and a focused dark dashboard inspired by the supplied references."
+version = "1.0.0"
+id = "artifacts/habits-tracker"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23489
+
+[services.development]
+run = "pnpm --filter @workspace/habits-tracker run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/habits-tracker", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/habits-tracker/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23489"
+BASE_PATH = "/"

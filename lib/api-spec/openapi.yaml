@@ -1,0 +1,386 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Habits Tracker API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: habits
+    description: Habit management
+  - name: logs
+    description: Habit completion tracking
+  - name: dashboard
+    description: Dashboard summaries
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Create a user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Invalid registration
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Signed in user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Sign out
+      responses:
+        "204":
+          description: Signed out
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get the signed-in user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not signed in
+  /habits:
+    get:
+      operationId: getHabits
+      tags: [habits]
+      summary: List the current user's habits
+      responses:
+        "200":
+          description: Habit list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Habit"
+        "401":
+          description: Not signed in
+    post:
+      operationId: createHabit
+      tags: [habits]
+      summary: Create a habit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HabitInput"
+      responses:
+        "201":
+          description: Created habit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+        "401":
+          description: Not signed in
+  /habits/{id}:
+    patch:
+      operationId: updateHabit
+      tags: [habits]
+      summary: Update a habit
+      parameters:
+        - $ref: "#/components/parameters/HabitId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HabitUpdate"
+      responses:
+        "200":
+          description: Updated habit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+        "401":
+          description: Not signed in
+        "404":
+          description: Habit not found
+    delete:
+      operationId: deleteHabit
+      tags: [habits]
+      summary: Delete a habit
+      parameters:
+        - $ref: "#/components/parameters/HabitId"
+      responses:
+        "204":
+          description: Deleted habit
+        "401":
+          description: Not signed in
+        "404":
+          description: Habit not found
+  /logs:
+    get:
+      operationId: getLogs
+      tags: [logs]
+      summary: List completion logs in a date range
+      parameters:
+        - in: query
+          name: startDate
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: endDate
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Completion logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HabitLog"
+        "401":
+          description: Not signed in
+    post:
+      operationId: toggleLog
+      tags: [logs]
+      summary: Check or uncheck a habit on a date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogToggleInput"
+      responses:
+        "200":
+          description: Updated completion log state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HabitLog"
+        "401":
+          description: Not signed in
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Get dashboard summary and recent activity
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+        "401":
+          description: Not signed in
+components:
+  parameters:
+    HabitId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+    RegisterInput:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+          minLength: 2
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    AuthUser:
+      type: object
+      required: [id, username, email]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+    Habit:
+      type: object
+      required: [id, name, description, frequency, color, icon, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        frequency:
+          type: string
+          enum: [daily, weekly]
+        color:
+          type: string
+        icon:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        currentStreak:
+          type: integer
+        completionRate:
+          type: number
+    HabitInput:
+      type: object
+      required: [name, description, frequency, color, icon]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        frequency:
+          type: string
+          enum: [daily, weekly]
+        color:
+          type: string
+        icon:
+          type: string
+    HabitUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        frequency:
+          type: string
+          enum: [daily, weekly]
+        color:
+          type: string
+        icon:
+          type: string
+    HabitLog:
+      type: object
+      required: [id, habitId, date, completed]
+      properties:
+        id:
+          type: integer
+        habitId:
+          type: integer
+        date:
+          type: string
+          format: date
+        completed:
+          type: boolean
+    LogToggleInput:
+      type: object
+      required: [habitId, date, completed]
+      properties:
+        habitId:
+          type: integer
+        date:
+          type: string
+          format: date
+        completed:
+          type: boolean
+    Dashboard:
+      type: object
+      required: [today, totalHabits, completedToday, completionRate, bestStreak, weekly]
+      properties:
+        today:
+          type: string
+          format: date
+        totalHabits:
+          type: integer
+        completedToday:
+          type: integer
+        completionRate:
+          type: number
+        bestStreak:
+          type: integer
+        weekly:
+          type: array
+          items:
+            $ref: "#/components/schemas/DaySummary"
+    DaySummary:
+      type: object
+      required: [date, label, completed, total]
+      properties:
+        date:
+          type: string
+          format: date
+        label:
+          type: string
+        completed:
+          type: integer
+        total:
+          type: integer
