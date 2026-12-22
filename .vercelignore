@@ -1,0 +1,15 @@
+.agents
+.replit
+.replitignore
+replit.md
+backup_*.sql
+artifacts/mockup-sandbox
+artifacts/api-server
+database
+scripts
+.conversation
+.env
+.env.*
+!.env.example
+node_modules
+.git
