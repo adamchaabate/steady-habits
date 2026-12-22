@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://steady-habits-production-e16e8c8a.up.railway.app/api/:path*"
+    }
+  ]
+}
